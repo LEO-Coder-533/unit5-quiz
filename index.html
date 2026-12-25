@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>امتحان Unit 5 — Design Thinking</title>
+<style>
+  :root{
+    --bg:#f4f7fb; --card:#ffffff; --ink:#101828; --muted:#667085; --line:#e4e9f2;
+    --blue:#2563eb; --blue-d:#1d4ed8; --ok:#16a34a; --ok-bg:#e9f9ef; --bad:#dc2626; --bad-bg:#fdecec;
+    --chip:#eef2ff; --chip-ink:#3730a3;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #e8effc 0%, var(--bg) 60%) no-repeat, var(--bg);
+    color:var(--ink);
+    font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic","Helvetica Neue",Arial,sans-serif;
+    font-size:16px; line-height:1.6; -webkit-text-size-adjust:100%;
+    min-height:100vh;
+  }
+  .app{max-width:760px;margin:0 auto;padding:16px 14px 40px}
+  .top{text-align:center;padding:10px 0 14px}
+  .brand{font-size:13px;letter-spacing:.5px;color:var(--blue-d);font-weight:700}
+  .sub{font-size:13px;color:var(--muted);margin-top:2px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 18px;
+        box-shadow:0 6px 24px rgba(16,24,40,.06);margin-bottom:16px}
+  h1{font-size:22px;margin:0 0 6px}
+  h2{font-size:20px;margin:10px 0 4px}
+  h3{font-size:17px;margin:0 0 12px}
+  .lead{color:var(--muted);font-size:14.5px;margin:0 0 18px}
+  .field{display:block;margin:0 0 16px}
+  .field span{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+  .field input{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;
+    font:inherit;background:#fbfcfe;color:var(--ink)}
+  .field input:focus{outline:none;border-color:var(--blue);background:#fff}
+  .btn{display:block;width:100%;border:0;border-radius:14px;padding:15px 18px;font:inherit;
+    font-weight:700;font-size:17px;cursor:pointer;min-height:54px;transition:transform .06s ease, filter .15s ease}
+  .btn:active{transform:scale(.99)}
+  .btn.primary{background:linear-gradient(180deg,var(--blue) 0%,var(--blue-d) 100%);color:#fff;
+    box-shadow:0 8px 18px rgba(37,99,235,.28)}
+  .btn.primary:hover{filter:brightness(1.04)}
+  .hint{color:var(--muted);font-size:12.5px;text-align:center;margin:12px 0 0}
+  .hidden{display:none !important}
+
+  /* progress */
+  .progress-wrap{margin-bottom:12px}
+  .progress-row{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;
+    color:var(--muted);margin-bottom:6px;font-weight:600}
+  #qCounter{color:var(--ink)}
+  .bar{height:9px;background:#e6ebf4;border-radius:99px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;border-radius:99px;
+    background:linear-gradient(90deg,#22c55e,#2563eb);transition:width .25s ease}
+
+  /* passage */
+  .passage{background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:12px;overflow:hidden}
+  .passage-head{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;
+    background:#f8fafc;border:0;border-bottom:1px solid var(--line);padding:12px 14px;font:inherit;
+    font-weight:700;font-size:14.5px;color:var(--blue-d);cursor:pointer;text-align:right}
+  .passage-head span{font-weight:500;font-size:12.5px;color:var(--muted)}
+  .passage-body{padding:12px 14px;font-size:14.5px;line-height:1.75;color:#1f2937;max-height:40vh;
+    overflow:auto;text-align:justify;direction:ltr}
+  .passage-body p{margin:0 0 8px}
+  .passage-body p:last-child{margin-bottom:0}
+  .passage.collapsed .passage-body{display:none}
+
+  /* question */
+  .qcard{padding:18px 16px}
+  .qnum{font-size:12.5px;font-weight:700;color:var(--chip-ink);background:var(--chip);
+    display:inline-block;padding:3px 10px;border-radius:99px;margin-bottom:10px}
+  .stem{direction:ltr;text-align:left;font-size:17.5px;line-height:1.65;font-weight:600;
+    margin:0 0 16px;unicode-bidi:isolate}
+  .options{display:grid;gap:10px}
+  .opt{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;direction:ltr;
+    background:#fbfcfe;border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;
+    font:inherit;font-size:16px;line-height:1.5;color:var(--ink);cursor:pointer;min-height:54px;
+    transition:border-color .12s ease,background .12s ease}
+  .opt:hover:not(.locked){border-color:#b9c8ea;background:#f5f8ff}
+  .opt .ltr{flex:0 0 auto;width:24px;height:24px;border-radius:8px;background:#eef2f7;color:#475467;
+    font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;text-transform:lowercase}
+  .opt .txt{flex:1 1 auto}
+  .opt.locked{cursor:default}
+  .opt.ok{border-color:var(--ok);background:var(--ok-bg)}
+  .opt.ok .ltr{background:var(--ok);color:#fff}
+  .opt.bad{border-color:var(--bad);background:var(--bad-bg)}
+  .opt.bad .ltr{background:var(--bad);color:#fff}
+  .opt.dim{opacity:.55}
+  .feedback{margin-top:14px;padding:12px 14px;border-radius:12px;font-size:14.5px;font-weight:600}
+  .feedback.ok{background:var(--ok-bg);color:#15803d;border:1px solid #bfe9cd}
+  .feedback.bad{background:var(--bad-bg);color:#b91c1c;border:1px solid #f6c9c9}
+  .feedback .ans{direction:ltr;display:inline-block;unicode-bidi:isolate;font-weight:700}
+  #nextBtn{margin-top:14px}
+
+  /* result */
+  .result-card{text-align:center}
+  .score-ring{width:132px;height:132px;border-radius:50%;margin:4px auto 8px;
+    display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:var(--blue-d);
+    background:conic-gradient(#2563eb var(--p,0%), #e6ebf4 0);position:relative}
+  .score-ring::after{content:"";position:absolute;inset:11px;background:#fff;border-radius:50%}
+  .score-ring span{position:relative;z-index:1}
+  .stats{display:flex;gap:12px;margin:16px 0 18px}
+  .stats>div{flex:1;background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:12px}
+  .stats b{display:block;font-size:20px}
+  .stats span{font-size:13px;color:var(--muted)}
+  .wrong-item{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;background:#fff}
+  .wrong-item .wnum{font-size:12.5px;font-weight:700;color:var(--chip-ink);background:var(--chip);
+    display:inline-block;padding:2px 9px;border-radius:99px;margin-bottom:8px}
+  .wrong-item .wstem{direction:ltr;text-align:left;font-weight:600;margin:0 0 10px;unicode-bidi:isolate}
+  .line{font-size:14.5px;margin:4px 0;display:flex;gap:8px;align-items:flex-start}
+  .line .k{color:var(--muted);flex:0 0 auto;font-weight:600}
+  .line .v{direction:ltr;text-align:left;unicode-bidi:isolate}
+  .line.bad .v{color:#b91c1c;font-weight:600}
+  .line.ok .v{color:#15803d;font-weight:600}
+  .perfect{text-align:center;color:#15803d;font-weight:700;padding:8px 0 4px}
+  @media (max-width:420px){
+    .app{padding:12px 10px 32px}
+    .stem{font-size:16.5px}
+    .opt{font-size:15.5px;padding:12px}
+    .card{padding:16px 14px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="brand">Unit 5 &middot; Design Thinking</div>
+    <div class="sub">الصف الثالث الإعدادي &middot; الترم الأول &middot; امتحان تدريبي</div>
+  </div>
+
+  <!-- START -->
+  <section id="screen-start" class="card">
+    <h1>امتحان Unit 5</h1>
+    <p class="lead">63 سؤال اختياري. كل سؤال 4 اختيارات وإجابة واحدة صح، وهتعرف صح ولا غلط فورًا بعد ما تختار.</p>
+    <label class="field">
+      <span>اسم الطالب</span>
+      <input id="nameInput" type="text" placeholder="اكتب اسمك هنا" autocomplete="off" spellcheck="false">
+    </label>
+    <button id="startBtn" class="btn primary" type="button">ابدأ الامتحان</button>
+    <p class="hint">الملف شغّال من غير إنترنت.</p>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="screen-quiz" class="hidden">
+    <div class="progress-wrap">
+      <div class="progress-row"><span id="qCounter">سؤال 1 من 63</span><span id="partLabel"></span></div>
+      <div class="bar"><i id="barFill"></i></div>
+    </div>
+
+    <div id="passageBox" class="passage hidden">
+      <button id="passageToggle" class="passage-head" type="button">
+        <span id="passageTitle">النص</span><span>اضغط للإخفاء أو العرض</span>
+      </button>
+      <div id="passageText" class="passage-body"></div>
+    </div>
+
+    <div class="card qcard">
+      <p id="qStem" class="stem" dir="ltr"></p>
+      <div id="options" class="options"></div>
+      <div id="feedback" class="feedback hidden"></div>
+      <button id="nextBtn" class="btn primary hidden" type="button">التالي</button>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section id="screen-result" class="hidden">
+    <div class="card result-card">
+      <div class="score-ring" id="ring"><span id="pct">0%</span></div>
+      <h2 id="scoreLine"></h2>
+      <p id="scoreMsg" class="lead"></p>
+      <div class="stats">
+        <div><b id="rightCount">0</b><span>إجابة صح</span></div>
+        <div><b id="wrongCount">0</b><span>إجابة غلط</span></div>
+      </div>
+      <button id="retryBtn" class="btn primary" type="button">حاول تاني</button>
+    </div>
+    <div class="card">
+      <h3>اعرف غلطك</h3>
+      <div id="wrongList"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+var QUIZ = {"passages":{"A":"Omar loved designing things. One day, his teacher gave the class a challenge: \"How can we make life easier for new students at school?\" Omar had a few ideas, but his teacher stopped him. \"First, see through their eyes,\" she said. \"You need to understand how they feel.\" So Omar spent a day with a new student named Karim. He watched Karim closely. Karim didn't talk much. He looked confused and nervous. He didn't know where to sit or what to do during the break. Omar felt sorry. He remembered how hard it was when he was new.\n\nLater, Omar and his group wrote down everything they noticed. Then they brainstormed ideas. They created a \"Welcome Buddy\" plan, a school map for new students, and a break-time corner for newcomers.\n\nWhen they tested the idea, the new students smiled and felt more relaxed. Omar learned something important: Good design starts with real people and real feelings.","B":"At the end of the school year, Zeina looked around the garden and smiled. It started with just an idea. Now it was a real space, full of green plants, colors, and life. But the biggest change wasn't in the garden. It was in the students.\n\nStudents were now more careful with the school. They threw less trash on the ground and showed more respect for the environment. Nancy discovered a love for growing food and wanted to study agriculture. Noha's signs and drawings made the garden beautiful and inspired others to add art around the school.\n\nAmal, who had almost quit, became one of the most dedicated gardeners. She even came early to water the plants.\n\nZeina realized something important: being honest with others and with yourself helps people trust you. She had always talked about her limits and didn't pretend to be perfect. That made her a better leader.\n\nThe garden project had changed the way people treated their school and each other. It had helped students grow, not just as learners, but as people.","C":"When I was a child, I loved spending hours reading books. I borrowed them from the library or received them as gifts, but nothing felt as exciting as getting a brand-new book. There was something special about being the first person to get through its pages. However, I didn't start reading it at once. Instead, I liked to take my time, looking at the cover and pictures.\n\nOnce I started reading, I couldn't stop. My love for books grew so much that it became an expensive habit and so, my parents encouraged me to borrow library books. One day, while reading a library book, I found two hundred pounds hidden inside. Without a second thought, I returned the book and the money to the librarian and forgot about it.\n\nA month later, the librarian called me with news. He couldn't find the owner of the money, so he decided to give it to me. I'm sure you know how I spent this unexpected gift.","D":"Designers are everyday problem-solvers. They create things that are useful, easy to understand, and fun to use. Whether it's a building, a phone app, or a daily schedule, a designer asks important questions like: \"Who will use it?\" \"What do they need?\" \"How can I make it better?\"\n\nGreat designers don't just draw pictures or make stylish objects, they explore ideas from different points of view and test simple models called prototypes. Creativity, listening, and curiosity are important skills in design. Designers think about the function of things and how people interact with them.\n\nFor example, designing a school backpack is not just about style. It's about comfort, weight, space, and safety. In the same way, a designer for life might help people organize their time or solve their problems.\n\nDesign thinking means caring about people and imagining better solutions. Anyone can be a designer - all you need is a creative mind and a need to improve the world around you."},"items":[{"n":1,"part":"vocab","passage":"","stem":"Scientists will ............ the space in the future to discover new planets and stars.","options":["forget","close","explore","ignore"],"answer":2},{"n":2,"part":"vocab","passage":"","stem":"I always carry my books, laptop, and water bottle inside a big ............ .","options":["shelf","backpack","basket","pocket"],"answer":1},{"n":3,"part":"vocab","passage":"","stem":"The hotel looks very ............ with its modern design, large garden, and bright colors.","options":["dirty","ugly","attractive","boring"],"answer":2},{"n":4,"part":"vocab","passage":"","stem":"Every student has the ............ to learn new skills if they work hard enough.","options":["ability","mistake","failure","problem"],"answer":0},{"n":5,"part":"vocab","passage":"","stem":"The teacher ............ a special trip for the class to visit the science museum.","options":["forgot","lost","missed","planned"],"answer":3},{"n":6,"part":"vocab","passage":"","stem":"The suffix (ity) turns the word (creative) into ............ .","options":["an adjective","a noun","an adverb","a verb"],"answer":1},{"n":7,"part":"vocab","passage":"","stem":"To solve a problem, we should think of better ............ .","options":["cars","screens","solutions","food"],"answer":2},{"n":8,"part":"vocab","passage":"","stem":"There are attractive buildings and lots of gardens. The word \"attractive\" means ............ .","options":["ugly","noisy","dirty","beautiful"],"answer":3},{"n":9,"part":"vocab","passage":"","stem":"Farmers work in the field of ............ to grow food.","options":["agriculture","design","trade","industry"],"answer":0},{"n":10,"part":"vocab","passage":"","stem":"After a long day's work, he decided to ............ the job and find another one.","options":["enjoy","join","build","quit"],"answer":3},{"n":11,"part":"vocab","passage":"","stem":"She is ............ to her studies and does her homework on time.","options":["angry","late","lazy","dedicated"],"answer":3},{"n":12,"part":"vocab","passage":"","stem":"A truly ............ student can think of new ideas and solve problems in unique ways.","options":["lazy","creative","boring","weak"],"answer":1},{"n":13,"part":"vocab","passage":"","stem":"I ............ my friends. I always ask them for advice.","options":["trust","blame","copy","teach"],"answer":0},{"n":14,"part":"vocab","passage":"","stem":"The mechanic gave me a very ............ solution to fix my car using simple tools.","options":["careless","lazy","practical","weak"],"answer":2},{"n":15,"part":"vocab","passage":"","stem":"Every scientist must clearly ............ important terms so that others can understand their research easily.","options":["ignore","destroy","explain","hide"],"answer":2},{"n":16,"part":"vocab","passage":"","stem":"The hotel offers a wonderful sea ............ from every balcony, which attracts many tourists.","options":["rule","view","mistake","problem"],"answer":1},{"n":17,"part":"vocab","passage":"","stem":"One of the most ............ ways to save money is to plan your shopping carefully.","options":["noisy","strange","useful","careless"],"answer":2},{"n":18,"part":"vocab","passage":"","stem":"Every ............ should enter their name and password to log in.","options":["idea","user","website","process"],"answer":1},{"n":19,"part":"vocab","passage":"","stem":"\"Welcome\" and \"greet\" are ............ .","options":["synonyms","adjectives","antonyms","opposites"],"answer":0},{"n":20,"part":"vocab","passage":"","stem":"To form the adjective from the verb \"confuse\", we add the suffix ............ .","options":["-ment","-ness","-ed","-er"],"answer":2},{"n":21,"part":"vocab","passage":"","stem":"\"............\" means as good as possible; ideal.","options":["Lazy","Negative","Perfect","Wrong"],"answer":2},{"n":22,"part":"vocab","passage":"","stem":"\"............\" means to invent or think of an idea or plan.","options":["Decide on","Come up with","Make sense","Log in"],"answer":1},{"n":23,"part":"vocab","passage":"","stem":"A/An ............ is a series of steps or actions taken to achieve something.","options":["drone","flight","advertisement","process"],"answer":3},{"n":24,"part":"vocab","passage":"","stem":"\"............\" means logically correct; easy to understand.","options":["Negative","Make sense","Ancient","Advanced"],"answer":1},{"n":25,"part":"vocab","passage":"","stem":"The suffix \"-er\" forms the ............ from the word \"design\".","options":["adverb","adjective","noun","verb"],"answer":2},{"n":26,"part":"vocab","passage":"","stem":"\"Practical\" and \"............\" are synonyms.","options":["effective","complex","attractive","useless"],"answer":0},{"n":27,"part":"vocab","passage":"","stem":"Our group will think of some ideas for the project tomorrow. \"Think of\" means \"............\".","options":["welcome","brainstorm","feel","relax"],"answer":1},{"n":28,"part":"vocab","passage":"","stem":"Follow these ............ to create a model.","options":["spices","steps","feelings","stairs"],"answer":1},{"n":29,"part":"vocab","passage":"","stem":"Reading can help students to ............ their language and communication skills quickly.","options":["lose","improve","put","damage"],"answer":1},{"n":30,"part":"vocab","passage":"","stem":"The suffix \"-ly\" in \"naturally\" makes it a/an ............ .","options":["adverb","noun","adjective","preposition"],"answer":0},{"n":31,"part":"func","passage":"","stem":"Nora: Where did you go in the mid-year holiday? Dina: ............ .","options":["Yes, I did.","I go to Aswan every year.","I went to Aswan.","It's in the south of Egypt."],"answer":2},{"n":32,"part":"func","passage":"","stem":"Nora: ............ ? Dina: It's in the south of Egypt.","options":["How did you go there","When did you go","Where is Aswan","Did you enjoy there"],"answer":2},{"n":33,"part":"func","passage":"","stem":"Nora: How did you go there? Dina: ............ .","options":["By train.","Yes, I did.","For two weeks.","With my uncle."],"answer":0},{"n":34,"part":"func","passage":"","stem":"Nora: ............ ? Dina: I saw the High Dam and the Nubian Museum.","options":["Did you enjoy there","Where did you go","How did you go there","What did you see there"],"answer":3},{"n":35,"part":"func","passage":"","stem":"Salesman: Can I help you? Nahed: ............ .","options":["No, thanks. I'm just looking for a window.","It is 24000 pounds.","Yes, I bought it yesterday.","Yes, please. I'd like a computer for my brother."],"answer":3},{"n":36,"part":"func","passage":"","stem":"Nahed: Yes, it is nice. ............ ? Salesman: It is 24000 pounds.","options":["Who is it for","Where is it made","How many computers have you got","How much is it"],"answer":3},{"n":37,"part":"func","passage":"","stem":"Judy: Really? ............ ? Nour: Twenty-five.","options":["Where is the party","What time is the party","How old are you","How many friends will come"],"answer":2},{"n":38,"part":"func","passage":"","stem":"Ali: ............ ? Samir: Because I like playing football.","options":["Who is your favourite player","Why do you like it","What's your favourite sport","Do you watch his matches"],"answer":1},{"n":39,"part":"read","passage":"A","stem":"What was Omar's challenge?","options":["To ask new students questions","To make the break time longer","To help new students feel welcome","To draw a school map"],"answer":2},{"n":40,"part":"read","passage":"A","stem":"What did Omar do first?","options":["He spent time with a new student","He started talking to his friends","He started designing solutions","He asked the teacher"],"answer":0},{"n":41,"part":"read","passage":"A","stem":"How did Karim feel?","options":["Confident","Angry and curious","Excited","Nervous and confused"],"answer":3},{"n":42,"part":"read","passage":"A","stem":"What did Omar learn at the end?","options":["Good design starts with real people","Design is hard for some people","We can't design solutions","People don't want help"],"answer":0},{"n":43,"part":"read","passage":"A","stem":"What did Omar and his group create?","options":["A school map and a break-time corner","A new classroom and a garden","A library and a playground","A website and a phone app"],"answer":0},{"n":44,"part":"read","passage":"A","stem":"Omar and his group wrote down everything they noticed ............ .","options":["instead of talking to Karim","after Omar had spent a day with Karim","because the teacher asked for a map","before Omar met Karim"],"answer":1},{"n":45,"part":"read","passage":"A","stem":"Omar's teacher told him to ............ first.","options":["see through the eyes of new students","talk to his friends","draw a school map","write down his ideas"],"answer":0},{"n":46,"part":"read","passage":"A","stem":"What did Omar's group do after they wrote down everything they noticed?","options":["They tested the idea","They drew a map","They asked the teacher","They brainstormed ideas"],"answer":3},{"n":47,"part":"read","passage":"B","stem":"At the end of the school year, the biggest change was ............ .","options":["in the teachers","in the school building","in the garden","in the students"],"answer":3},{"n":48,"part":"read","passage":"B","stem":"Amal, who had almost quit, became one of the most dedicated gardeners. This shows that ............ .","options":["the project changed her","she hated the garden","she left the school","she was lazy"],"answer":0},{"n":49,"part":"read","passage":"B","stem":"According to the text, what helped Zeina become a better leader?","options":["Talking about other people's limits","Working alone in the garden","Pretending to be perfect","Being honest with others and with herself"],"answer":3},{"n":50,"part":"read","passage":"B","stem":"Why was the chapter called \"The Impact of Growth\"?","options":["Because the project changed the way people treated their school and each other","Because the plants in the garden grew very fast","Because the school became bigger","Because Zeina grew taller"],"answer":0},{"n":51,"part":"read","passage":"B","stem":"Nancy discovered a love for growing food and wanted to study ............ .","options":["art","agriculture","medicine","design"],"answer":1},{"n":52,"part":"read","passage":"B","stem":"Because of the garden project, the students showed more respect for ............ .","options":["the environment","their teachers","their parents","their books"],"answer":0},{"n":53,"part":"read","passage":"C","stem":"The writer found ............ in a library book.","options":["flour","mails","pens","money"],"answer":3},{"n":54,"part":"read","passage":"C","stem":"............ is the writer's favourite hobby.","options":["Diving","Reading","Hiking","Swimming"],"answer":1},{"n":55,"part":"read","passage":"C","stem":"The writer didn't start reading a new book at once because ............ .","options":["he liked to take his time looking at the cover and pictures","he preferred library books","he had no time to read","his parents told him not to"],"answer":0},{"n":56,"part":"read","passage":"C","stem":"The librarian gave the money to the writer because ............ .","options":["the writer asked for it","the writer needed it","it was a gift for his birthday","he couldn't find the owner of the money"],"answer":3},{"n":57,"part":"read","passage":"C","stem":"The writer says that his love for books became ............ .","options":["a boring habit","a secret","a job","an expensive habit"],"answer":3},{"n":58,"part":"read","passage":"C","stem":"What did the writer do without a second thought?","options":["He bought a new book with the money","He kept the money","He returned the book and the money to the librarian","He told his parents about the money"],"answer":2},{"n":59,"part":"read","passage":"D","stem":"According to the text, designers are ............ .","options":["people who sell products","teachers of design","artists who only draw pictures","everyday problem-solvers"],"answer":3},{"n":60,"part":"read","passage":"D","stem":"Besides drawing pictures, great designers ............ .","options":["avoid testing models","copy other designers","work alone all the time","explore ideas from different points of view"],"answer":3},{"n":61,"part":"read","passage":"D","stem":"Designing a school backpack is about ............ .","options":["price and colour","comfort, weight, space, and safety","the size of the school","style only"],"answer":1},{"n":62,"part":"read","passage":"D","stem":"The word \"prototypes\" in the text means ............ .","options":["drawings of buildings","final products for sale","questions designers ask","simple models that are tested"],"answer":3},{"n":63,"part":"read","passage":"D","stem":"According to the text, anyone can be a designer if they have ............ .","options":["a university degree","a lot of money","a creative mind and a need to improve the world","a big workshop"],"answer":2}]};
+var ITEMS = QUIZ.items, PASS = QUIZ.passages, TOTAL = ITEMS.length;
+var LETTERS = ["a","b","c","d"];
+var PART_AR = {vocab:"مفردات", func:"مواقف وحوارات", read:"قراءة"};
+var PART_EN = {A:"A", B:"B", C:"C", D:"D"};
+var idx = 0, answers = [], name = "", locked = false;
+
+function $(id){ return document.getElementById(id); }
+function show(id){ ["screen-start","screen-quiz","screen-result"].forEach(function(s){
+  $(s).classList.toggle("hidden", s !== id); }); window.scrollTo(0,0); }
+
+function startQuiz(){
+  name = ($("nameInput").value || "").trim();
+  idx = 0; answers = new Array(TOTAL).fill(null); locked = false;
+  show("screen-quiz"); render();
+}
+
+function render(){
+  var q = ITEMS[idx];
+  locked = false;
+  $("qCounter").textContent = "سؤال " + q.n + " من " + TOTAL;
+  $("partLabel").textContent = PART_AR[q.part] || "";
+  $("barFill").style.width = (idx / TOTAL * 100) + "%";
+
+  var box = $("passageBox");
+  if (q.passage && PASS[q.passage]) {
+    box.classList.remove("hidden", "collapsed");
+    $("passageTitle").textContent = "النص " + (PART_EN[q.passage] || "");
+    $("passageText").innerHTML = PASS[q.passage].split(/\n\s*\n/).map(function(p){
+      return "<p>" + escapeHtml(p.trim()) + "</p>"; }).join("");
+    $("passageText").scrollTop = 0;
+  } else {
+    box.classList.add("hidden");
+  }
+
+  $("qStem").textContent = q.stem;
+
+  var wrap = $("options"); wrap.innerHTML = "";
+  q.options.forEach(function(text, i){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "opt"; b.setAttribute("data-i", i);
+    b.innerHTML = '<span class="ltr">' + LETTERS[i] + '</span><span class="txt"></span>';
+    b.querySelector(".txt").textContent = text;
+    b.addEventListener("click", function(){ choose(i); });
+    wrap.appendChild(b);
+  });
+
+  $("feedback").className = "feedback hidden";
+  $("feedback").innerHTML = "";
+  $("nextBtn").classList.add("hidden");
+  $("nextBtn").textContent = (idx === TOTAL - 1) ? "اعرض النتيجة" : "التالي";
+}
+
+function choose(i){
+  if (locked) return;
+  locked = true;
+  var q = ITEMS[idx], right = q.answer;
+  answers[idx] = i;
+  var buttons = $("options").querySelectorAll(".opt");
+  buttons.forEach(function(b){
+    b.classList.add("locked");
+    var bi = parseInt(b.getAttribute("data-i"), 10);
+    if (bi === right) b.classList.add("ok");
+    else if (bi === i) b.classList.add("bad");
+    else b.classList.add("dim");
+  });
+  var fb = $("feedback");
+  if (i === right){
+    fb.className = "feedback ok";
+    fb.innerHTML = "إجابة صح ✓";
+  } else {
+    fb.className = "feedback bad";
+    fb.innerHTML = '<div>إجابة غلط ✗</div><div>الإجابة الصح: <span class="ans">' + LETTERS[right] + ") "
+      + escapeHtml(q.options[right]) + "</span></div>";
+  }
+  $("barFill").style.width = ((idx + 1) / TOTAL * 100) + "%";
+  $("nextBtn").classList.remove("hidden");
+}
+
+function next(){
+  if (idx === TOTAL - 1) { finish(); return; }
+  idx++; render();
+}
+
+function finish(){
+  var right = 0, wrongs = [];
+  ITEMS.forEach(function(q, i){
+    if (answers[i] === q.answer) right++;
+    else wrongs.push(i);
+  });
+  var pct = Math.round(right / TOTAL * 100);
+  $("pct").textContent = pct + "%";
+  $("ring").style.setProperty("--p", pct + "%");
+  $("scoreLine").textContent = "درجتك " + right + " من " + TOTAL;
+  $("scoreMsg").textContent = (name ? name + "، " : "") + verdict(pct);
+  $("rightCount").textContent = right;
+  $("wrongCount").textContent = wrongs.length;
+
+  var list = $("wrongList");
+  if (!wrongs.length){
+    list.innerHTML = '<p class="perfect">مفيش ولا غلطة — شغل ممتاز 👏</p>';
+  } else {
+    list.innerHTML = wrongs.map(function(i){
+      var q = ITEMS[i], mine = answers[i];
+      var mineTxt = (mine === null || mine === undefined) ? "—" :
+        LETTERS[mine] + ") " + escapeHtml(q.options[mine]);
+      return '<div class="wrong-item">'
+        + '<span class="wnum">سؤال ' + q.n + '</span>'
+        + '<p class="wstem">' + escapeHtml(q.stem) + '</p>'
+        + '<div class="line bad"><span class="k">إجابتك:</span><span class="v">' + mineTxt + '</span></div>'
+        + '<div class="line ok"><span class="k">الإجابة الصح:</span><span class="v">'
+        + LETTERS[q.answer] + ") " + escapeHtml(q.options[q.answer]) + '</span></div>'
+        + '</div>';
+    }).join("");
+  }
+  show("screen-result");
+}
+
+function verdict(pct){
+  if (pct >= 90) return "مستواك ممتاز في الوحدة دي.";
+  if (pct >= 75) return "مستوى كويس، راجع الغلطات وهتبقى جاهز.";
+  if (pct >= 50) return "محتاج تراجع المفردات والقراءة تاني.";
+  return "راجع الوحدة من الكتاب الأول وبعدين حاول تاني.";
+}
+
+function escapeHtml(s){
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+
+$("startBtn").addEventListener("click", startQuiz);
+$("nextBtn").addEventListener("click", next);
+$("retryBtn").addEventListener("click", function(){ show("screen-start"); $("nameInput").focus(); });
+$("passageToggle").addEventListener("click", function(){ $("passageBox").classList.toggle("collapsed"); });
+$("nameInput").addEventListener("keydown", function(e){ if (e.key === "Enter") startQuiz(); });
+</script>
+</body>
+</html>
